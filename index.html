@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>국가 유산 AI 해설사</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #6b7280;
+  --color-text-tertiary: #9ca3af;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f3f4f6;
+  --color-border-tertiary: rgba(0,0,0,0.1);
+  --color-border-secondary: rgba(0,0,0,0.2);
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Noto Sans KR', 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-text-primary: #f0f0f0;
+    --color-text-secondary: #a0a8b4;
+    --color-text-tertiary: #6b7280;
+    --color-background-primary: #1a1d23;
+    --color-background-secondary: #22262e;
+    --color-border-tertiary: rgba(255,255,255,0.08);
+    --color-border-secondary: rgba(255,255,255,0.15);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);background:var(--color-background-secondary);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;}
+.app-shell{width:100%;max-width:480px;background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);overflow:hidden;}
+.screen{display:none;}.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.fadein{animation:fadeUp 0.35s ease;}
+.header{padding:1rem 1.25rem;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:10px;}
+.logo{width:34px;height:34px;border-radius:var(--border-radius-md);background:#1D9E75;display:flex;align-items:center;justify-content:center;}
+.logo i{font-size:17px;color:#E1F5EE;}
+.h-title{font-size:14px;font-weight:500;color:var(--color-text-primary);}
+.h-sub{font-size:11px;color:var(--color-text-secondary);}
+.back-btn{margin-left:auto;background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:5px 10px;font-size:12px;color:var(--color-text-secondary);cursor:pointer;}
+.back-btn:hover{background:var(--color-background-secondary);}
+.user-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:1.25rem;}
+.u-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem;cursor:pointer;transition:all 0.2s;}
+.u-card:hover{border-color:#1D9E75;background:#E1F5EE;}
+.u-card.sel{border:2px solid #1D9E75;background:#E1F5EE;}
+.u-icon{font-size:22px;margin-bottom:8px;}
+.u-name{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px;}
+.u-desc{font-size:11px;color:var(--color-text-secondary);line-height:1.5;}
+.start-btn{width:calc(100% - 2.5rem);margin:0 1.25rem 1.25rem;padding:11px;background:#1D9E75;color:#E1F5EE;border:none;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;}
+.start-btn:disabled{background:var(--color-background-secondary);color:var(--color-text-tertiary);cursor:not-allowed;}
+.start-btn:not(:disabled):hover{background:#0F6E56;}
+.tab-bar{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);}
+.tab{flex:1;padding:9px 0;font-size:12px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;text-align:center;transition:all 0.2s;}
+.tab.active{color:#0F6E56;border-bottom-color:#1D9E75;}
+.tab-pane{display:none;}.tab-pane.active{display:block;}
+.persona-badge{display:inline-flex;align-items:center;gap:5px;background:#E1F5EE;color:#0F6E56;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:500;margin:0.75rem 1.25rem 0;}
+.chat-area{padding:0.75rem 1.25rem;display:flex;flex-direction:column;gap:10px;min-height:220px;}
+.msg{max-width:82%;}
+.msg.ai{align-self:flex-start;}.msg.user{align-self:flex-end;}
+.mlabel{font-size:10px;color:var(--color-text-tertiary);margin-bottom:3px;padding:0 3px;}
+.msg.user .mlabel{text-align:right;}
+.bubble{padding:9px 13px;border-radius:13px;font-size:12px;line-height:1.65;}
+.msg.ai .bubble{background:var(--color-background-secondary);color:var(--color-text-primary);border-radius:3px 13px 13px 13px;}
+.msg.user .bubble{background:#1D9E75;color:#E1F5EE;border-radius:13px 13px 3px 13px;}
+.qbtns{display:flex;flex-wrap:wrap;gap:5px;padding:0 1.25rem 0.75rem;}
+.qbtn{background:none;border:0.5px solid var(--color-border-secondary);border-radius:20px;padding:5px 10px;font-size:11px;color:var(--color-text-secondary);cursor:pointer;transition:all 0.2s;}
+.qbtn:hover{background:#E1F5EE;color:#0F6E56;border-color:#1D9E75;}
+.chat-bar{display:flex;gap:6px;padding:0.6rem 1.25rem 1rem;border-top:0.5px solid var(--color-border-tertiary);}
+.chat-input{flex:1;padding:7px 11px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);}
+.send-btn{background:#1D9E75;color:#E1F5EE;border:none;border-radius:var(--border-radius-md);padding:7px 12px;font-size:12px;cursor:pointer;}
+.send-btn:hover{background:#0F6E56;}
+.dots{display:flex;gap:3px;padding:3px 0;}
+.dot{width:5px;height:5px;border-radius:50%;background:#1D9E75;animation:bounce 1.2s infinite;}
+.dot:nth-child(2){animation-delay:0.2s;}.dot:nth-child(3){animation-delay:0.4s;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.vr-wrap{background:#071220;position:relative;overflow:hidden;}
+.vr-hud{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(to bottom,rgba(0,0,0,0.65) 0%,transparent 100%);}
+.vr-badge{background:rgba(29,158,117,0.85);color:#E1F5EE;font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;display:flex;align-items:center;gap:3px;}
+.vr-badge i{font-size:12px;}
+.vr-name{color:#fff;font-size:13px;font-weight:500;}.vr-loc{color:rgba(255,255,255,0.55);font-size:10px;}
+.hud-right{display:flex;gap:5px;}
+.hbtn{background:rgba(255,255,255,0.1);border:0.5px solid rgba(255,255,255,0.18);border-radius:var(--border-radius-md);padding:4px 9px;color:rgba(255,255,255,0.75);font-size:10px;cursor:pointer;display:flex;align-items:center;gap:3px;}
+.hbtn i{font-size:12px;}
+.hbtn:hover{background:rgba(255,255,255,0.18);}
+.hbtn.active{background:rgba(29,158,117,0.6);border-color:#1D9E75;color:#E1F5EE;}
+.scene{position:relative;width:100%;height:280px;overflow:hidden;cursor:grab;}
+.scene:active{cursor:grabbing;}
+.sky{position:absolute;inset:0;background:#071220;transition:background 0.8s;}
+.stars-layer{position:absolute;inset:0;transition:opacity 0.8s;}
+.moon-el{position:absolute;top:22px;right:70px;width:34px;height:34px;border-radius:50%;background:#fffde0;opacity:0.88;transition:opacity 0.8s;}
+.moon-glow{position:absolute;top:10px;right:58px;width:58px;height:58px;border-radius:50%;background:rgba(255,253,200,0.07);transition:opacity 0.8s;}
+.mountain-layer{position:absolute;bottom:100px;left:0;right:0;}
+.ground-el{position:absolute;bottom:0;left:0;right:0;height:108px;background:#1a2e1a;transition:background 0.8s;}
+.ground-dark{position:absolute;bottom:0;left:0;right:0;height:35px;background:#0f1f0f;transition:background 0.8s;}
+.fog{position:absolute;bottom:90px;left:0;right:0;height:50px;background:rgba(255,255,255,0.03);}
+.palace-wrap{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);width:480px;transition:filter 0.8s;}
+.lglow{position:absolute;border-radius:50%;background:rgba(255,160,40,0.13);animation:gpulse 3s ease-in-out infinite;}
+@keyframes gpulse{0%,100%{opacity:0.5;transform:scale(1);}50%{opacity:0.9;transform:scale(1.12);}}
+.time-tag{position:absolute;top:52px;left:12px;z-index:10;background:rgba(0,0,0,0.38);border:0.5px solid rgba(255,255,255,0.13);border-radius:20px;padding:3px 9px;font-size:10px;color:rgba(255,255,255,0.6);display:flex;align-items:center;gap:3px;}
+.time-tag i{font-size:11px;}
+.compass-el{position:absolute;top:52px;right:12px;z-index:10;width:30px;height:30px;border-radius:50%;border:0.5px solid rgba(255,255,255,0.18);background:rgba(0,0,0,0.38);display:flex;align-items:center;justify-content:center;font-size:10px;color:rgba(255,255,255,0.55);}
+.hs{position:absolute;cursor:pointer;width:24px;height:24px;border-radius:50%;background:rgba(29,158,117,0.22);border:1.5px solid #1D9E75;display:flex;align-items:center;justify-content:center;animation:hspulse 2.5s ease-in-out infinite;z-index:20;transition:background 0.2s;}
+.hs:hover{background:rgba(29,158,117,0.5);}
+.hs i{font-size:11px;color:#9FE1CB;}
+@keyframes hspulse{0%,100%{box-shadow:0 0 0 0 rgba(29,158,117,0.45);}50%{box-shadow:0 0 0 7px rgba(29,158,117,0);}}
+.hs-lbl{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.7);color:#9FE1CB;font-size:9px;padding:2px 7px;border-radius:4px;white-space:nowrap;pointer-events:none;}
+.info-ov{position:absolute;bottom:0;left:0;right:0;z-index:15;background:rgba(7,18,32,0.93);border-top:0.5px solid rgba(29,158,117,0.28);padding:12px 14px;transform:translateY(100%);transition:transform 0.3s ease;}
+.info-ov.open{transform:translateY(0);}
+.info-close{float:right;background:none;border:none;color:rgba(255,255,255,0.45);font-size:15px;cursor:pointer;line-height:1;}
+.info-ov h4{font-size:13px;font-weight:500;color:#9FE1CB;margin-bottom:3px;}
+.info-ov p{font-size:11px;color:rgba(255,255,255,0.68);line-height:1.65;}
+.itags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;}
+.itag{font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(29,158,117,0.13);color:#5DCAA5;border:0.5px solid rgba(29,158,117,0.28);}
+.vr-nav{display:flex;border-top:0.5px solid rgba(255,255,255,0.07);}
+.vnav{flex:1;padding:8px 4px;background:none;border:none;border-right:0.5px solid rgba(255,255,255,0.05);color:rgba(255,255,255,0.45);font-size:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all 0.2s;}
+.vnav:last-child{border-right:none;}
+.vnav i{font-size:16px;}
+.vnav:hover,.vnav.active{background:rgba(29,158,117,0.1);color:#9FE1CB;}
+.acc-bar{display:flex;gap:5px;padding:8px 14px;background:rgba(0,0,0,0.28);border-top:0.5px solid rgba(255,255,255,0.05);flex-wrap:wrap;}
+.achip{padding:4px 9px;font-size:10px;border-radius:20px;border:0.5px solid rgba(255,255,255,0.13);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.55);cursor:pointer;display:flex;align-items:center;gap:3px;transition:all 0.2s;}
+.achip i{font-size:12px;}
+.achip.on{background:rgba(29,158,117,0.18);color:#9FE1CB;border-color:rgba(29,158,117,0.38);}
+.demo-wrap{padding:1.25rem;}
+.dc{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.1rem;margin-bottom:10px;}
+.dc-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+.dc-title i{font-size:14px;color:#1D9E75;}
+.dc p{font-size:11px;color:var(--color-text-secondary);line-height:1.65;}
+.fpill{display:inline-flex;padding:3px 10px;font-size:10px;border-radius:20px;background:#E1F5EE;color:#0F6E56;font-weight:500;}
+.farrow{font-size:12px;color:var(--color-text-tertiary);}
+.stat-g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px;}
+.sbox{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:9px;text-align:center;}
+.snum{font-size:18px;font-weight:500;color:#1D9E75;}
+.slbl{font-size:10px;color:var(--color-text-secondary);margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+<div id="s-select" class="screen active fadein">
+  <div class="header">
+    <div class="logo"><i class="ti ti-building-monument" aria-hidden="true"></i></div>
+    <div><div class="h-title">국가 유산 AI 해설사</div><div class="h-sub">나에게 맞는 탐방 방식을 선택하세요</div></div>
+  </div>
+  <div style="padding:1rem 1.25rem 0.5rem;">
+    <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;">어떤 분이세요?</div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:1rem;">선택한 유형에 맞게 해설과 체험 방식이 달라집니다.</div>
+  </div>
+  <div class="user-grid">
+    <div class="u-card" onclick="selUser('child')" id="uc-child">
+      <div class="u-icon">🧒</div>
+      <div class="u-name">어린이 · 학생</div>
+      <div class="u-desc">캐릭터와 함께하는 역사 탐험</div>
+    </div>
+    <div class="u-card" onclick="selUser('elder')" id="uc-elder">
+      <div class="u-icon">👴</div>
+      <div class="u-name">고령자</div>
+      <div class="u-desc">큰 글씨와 천천한 음성 해설</div>
+    </div>
+    <div class="u-card" onclick="selUser('disabled')" id="uc-disabled">
+      <div class="u-icon">🦯</div>
+      <div class="u-name">시각·청각 장애인</div>
+      <div class="u-desc">음성·수어·점자 접근성 해설</div>
+    </div>
+    <div class="u-card" onclick="selUser('foreign')" id="uc-foreign">
+      <div class="u-icon">🌏</div>
+      <div class="u-name">외국인 · 이주민</div>
+      <div class="u-desc">다국어 및 문화 맥락 설명</div>
+    </div>
+  </div>
+  <button class="start-btn" id="start-btn" onclick="goMain()" disabled>유형을 선택하면 탐방을 시작할 수 있어요</button>
+</div>
+
+<div id="s-main" class="screen">
+  <div class="header">
+    <div class="logo"><i class="ti ti-building-monument" aria-hidden="true"></i></div>
+    <div><div class="h-title">국가 유산 AI 해설사</div><div class="h-sub">경복궁 탐방 중</div></div>
+    <button class="back-btn" onclick="goBack()"><i class="ti ti-arrow-left" aria-hidden="true"></i> 처음으로</button>
+  </div>
+  <span class="persona-badge" id="pbadge"><i class="ti ti-user" aria-hidden="true"></i> <span id="plabel"></span></span>
+  <div class="tab-bar">
+    <div class="tab active" onclick="swTab('chat',this)">AI 해설</div>
+    <div class="tab" onclick="swTab('vr',this)">VR 체험</div>
+    <div class="tab" onclick="swTab('demo',this)">소개</div>
+  </div>
+
+  <div id="tp-chat" class="tab-pane active">
+    <div class="chat-area" id="chat-area"></div>
+    <div class="qbtns" id="qbtns"></div>
+    <div class="chat-bar">
+      <input class="chat-input" id="chat-inp" placeholder="궁금한 점을 물어보세요...">
+      <button class="send-btn" onclick="sendMsg()"><i class="ti ti-send" aria-hidden="true"></i></button>
+    </div>
+  </div>
+
+  <div id="tp-vr" class="tab-pane">
+    <div class="vr-wrap">
+      <div class="vr-hud">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="vr-badge"><i class="ti ti-360-view" aria-hidden="true"></i> VR</div>
+          <div><div class="vr-name" id="vr-scene-name">경복궁 야경</div><div class="vr-loc">조선의 법궁 · 서울 종로구</div></div>
+        </div>
+        <div class="hud-right">
+          <button class="hbtn" id="hbtn-day" onclick="setTime('day')"><i class="ti ti-sun" aria-hidden="true"></i> 낮</button>
+          <button class="hbtn active" id="hbtn-night" onclick="setTime('night')"><i class="ti ti-moon" aria-hidden="true"></i> 밤</button>
+        </div>
+      </div>
+      <div class="time-tag"><i class="ti ti-clock" aria-hidden="true"></i><span id="time-lbl">야간 탐방</span></div>
+      <div class="compass-el">N</div>
+      <div class="scene" id="scene">
+        <div class="sky" id="sky"></div>
+        <div class="stars-layer" id="stars"></div>
+        <div class="moon-glow" id="mglow"></div>
+        <div class="moon-el" id="moon"></div>
+        <div class="mountain-layer">
+          <svg width="100%" height="90" viewBox="0 0 700 90" preserveAspectRatio="none">
+            <polygon points="0,90 80,25 200,72 320,5 440,52 560,15 700,62 700,90" fill="#0f1f12" opacity="0.88"/>
+            <polygon points="0,90 60,48 150,82 280,32 380,68 500,38 620,58 700,44 700,90" fill="#0a1a0c" opacity="0.65"/>
+          </svg>
+        </div>
+        <div class="ground-el" id="ground"></div>
+        <div class="ground-dark" id="groundd"></div>
+        <div class="fog"></div>
+        <div class="palace-wrap" id="palace">
+          <svg width="480" height="190" viewBox="0 0 480 190">
+            <rect x="0" y="138" width="480" height="52" fill="#1c3a1c"/>
+            <rect x="35" y="120" width="410" height="22" fill="#2d1a06" rx="1"/>
+            <rect x="18" y="107" width="444" height="16" fill="#3d2a0a" rx="1"/>
+            <rect x="0" y="94" width="480" height="16" fill="#4a3410" rx="1"/>
+            <polygon points="240,26 0,94 480,94" fill="#5c4010"/>
+            <polygon points="240,26 35,94 445,94" fill="#6b4d14"/>
+            <polygon points="240,40 70,94 410,94" fill="#7a5a1a"/>
+            <rect x="155" y="142" width="170" height="48" fill="#1a0e04" rx="1"/>
+            <rect x="68" y="142" width="52" height="40" fill="#1a0e04" rx="1"/>
+            <rect x="360" y="142" width="52" height="40" fill="#1a0e04" rx="1"/>
+            <rect x="130" y="142" width="16" height="44" fill="#2a1a08"/>
+            <rect x="180" y="142" width="16" height="44" fill="#2a1a08"/>
+            <rect x="232" y="142" width="16" height="44" fill="#2a1a08"/>
+            <rect x="284" y="142" width="16" height="44" fill="#2a1a08"/>
+            <rect x="334" y="142" width="16" height="44" fill="#2a1a08"/>
+            <circle cx="240" cy="33" r="7" fill="#c8a020" opacity="0.9"/>
+            <rect x="230" y="40" width="20" height="3" fill="#c8a020" opacity="0.55"/>
+            <rect x="100" y="128" width="7" height="17" fill="#8B6914" opacity="0.75"/>
+            <circle cx="103" cy="126" r="5" fill="#ff8c00" opacity="0.7"/>
+            <rect x="373" y="128" width="7" height="17" fill="#8B6914" opacity="0.75"/>
+            <circle cx="376" cy="126" r="5" fill="#ff8c00" opacity="0.7"/>
+            <rect x="206" y="132" width="7" height="15" fill="#8B6914" opacity="0.75"/>
+            <circle cx="209" cy="130" r="4" fill="#ff8c00" opacity="0.8"/>
+            <rect x="267" y="132" width="7" height="15" fill="#8B6914" opacity="0.75"/>
+            <circle cx="270" cy="130" r="4" fill="#ff8c00" opacity="0.8"/>
+          </svg>
+        </div>
+        <div class="lglow" style="width:70px;height:70px;bottom:132px;left:calc(50% - 105px);animation-delay:0s"></div>
+        <div class="lglow" style="width:70px;height:70px;bottom:132px;left:calc(50% + 28px);animation-delay:1s"></div>
+        <div class="lglow" style="width:55px;height:55px;bottom:136px;left:calc(50% - 12px);animation-delay:0.5s"></div>
+        <div class="hs" style="bottom:168px;left:calc(50% - 140px)" onclick="openSpot('gwanghwa')" aria-label="광화문">
+          <i class="ti ti-info-circle" aria-hidden="true"></i>
+          <div class="hs-lbl">광화문</div>
+        </div>
+        <div class="hs" style="bottom:195px;left:calc(50% - 18px)" onclick="openSpot('geunjeon')" aria-label="근정전">
+          <i class="ti ti-info-circle" aria-hidden="true"></i>
+          <div class="hs-lbl">근정전</div>
+        </div>
+        <div class="hs" style="bottom:155px;left:calc(50% + 90px)" onclick="openSpot('gyeonghoe')" aria-label="경회루">
+          <i class="ti ti-info-circle" aria-hidden="true"></i>
+          <div class="hs-lbl">경회루</div>
+        </div>
+        <div class="hs" style="bottom:148px;left:calc(50% - 205px)" onclick="openSpot('hyangwon')" aria-label="향원정">
+          <i class="ti ti-info-circle" aria-hidden="true"></i>
+          <div class="hs-lbl">향원정</div>
+        </div>
+        <div class="info-ov" id="info-ov">
+          <button class="info-close" onclick="closeSpot()" aria-label="닫기"><i class="ti ti-x"></i></button>
+          <h4 id="sp-name"></h4>
+          <p id="sp-desc"></p>
+          <div class="itags" id="sp-tags"></div>
+        </div>
+      </div>
+      <div class="vr-nav">
+        <button class="vnav active" onclick="swVR('palace',this)"><i class="ti ti-building-monument" aria-hidden="true"></i>경복궁</button>
+        <button class="vnav" onclick="swVR('gyeonghoe',this)"><i class="ti ti-droplet" aria-hidden="true"></i>경회루</button>
+        <button class="vnav" onclick="swVR('geunjeon',this)"><i class="ti ti-crown" aria-hidden="true"></i>근정전</button>
+        <button class="vnav" onclick="swVR('map',this)"><i class="ti ti-map" aria-hidden="true"></i>전체 지도</button>
+      </div>
+      <div class="acc-bar">
+        <button class="achip" id="ac-audio" onclick="togAcc('audio')"><i class="ti ti-volume" aria-hidden="true"></i>음성</button>
+        <button class="achip" id="ac-sign" onclick="togAcc('sign')"><i class="ti ti-hand-stop" aria-hidden="true"></i>수어</button>
+        <button class="achip" id="ac-large" onclick="togAcc('large')"><i class="ti ti-text-size" aria-hidden="true"></i>큰 글씨</button>
+        <button class="achip" id="ac-braille" onclick="togAcc('braille')"><i class="ti ti-dots" aria-hidden="true"></i>점자</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tp-demo" class="tab-pane">
+    <div class="demo-wrap">
+      <div class="dc">
+        <div class="dc-title"><i class="ti ti-target" aria-hidden="true"></i>해결하는 사회 문제</div>
+        <p>교통·거리·소득·건강 상태로 인해 국가 유산을 직접 방문하지 못하는 시민들이 문화 경험에서 소외되고 있습니다.</p>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px;">
+          <span class="fpill">교통약자</span><span class="farrow">+</span>
+          <span class="fpill">원거리</span><span class="farrow">+</span>
+          <span class="fpill">저소득층</span><span class="farrow">→</span>
+          <span class="fpill" style="background:#FCEBEB;color:#A32D2D;">문화 소외</span>
+        </div>
+      </div>
+      <div class="dc">
+        <div class="dc-title"><i class="ti ti-bulb" aria-hidden="true"></i>AI 해결 방식</div>
+        <p>초개인화 AI 도슨트와 VR/XR 몰입 체험으로 누구나 집에서 국가 유산을 경험합니다.</p>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px;">
+          <span class="fpill">유형 선택</span><span class="farrow">→</span>
+          <span class="fpill">맞춤 AI 해설</span><span class="farrow">→</span>
+          <span class="fpill">VR 체험</span><span class="farrow">→</span>
+          <span class="fpill">문화 향유</span>
+        </div>
+      </div>
+      <div class="dc">
+        <div class="dc-title"><i class="ti ti-chart-bar" aria-hidden="true"></i>기대 파급효과</div>
+        <div class="stat-g">
+          <div class="sbox"><div class="snum">4개</div><div class="slbl">소외계층 커버</div></div>
+          <div class="sbox"><div class="snum">24시간</div><div class="slbl">상시 탐방</div></div>
+          <div class="sbox"><div class="snum">0원</div><div class="slbl">교통·입장비</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+const personas={
+  child:{label:'어린이 · 학생 모드',greet:'안녕! 나는 경복궁 탐험 도우미 "보물이"야 🏰 오늘 같이 신나는 궁궐 탐험을 떠나볼까? 뭐가 제일 궁금해?',quick:['왕은 어디서 잤어?','귀신 있어?','조선 왕 이름 알려줘','맛있는 거 뭐 먹었어?'],ans:{'왕은 어디서 잤어?':'왕이 주무시는 방은 "강녕전"이라고 해! 경복궁 한가운데 있는데 엄청 크고 멋있어. 온돌 바닥 난방으로 겨울에도 따뜻했대. 🛏️','귀신 있어?':'경복궁에는 재미있는 전설이 많아! 임진왜란 때 불에 탔다가 다시 지어졌는데, 그때 많은 이야기들이 생겼대. 근정전 앞 해치 석상이 나쁜 기운을 막아준다고 해! 🦁'},def:'오, 정말 좋은 질문이야! 🌟 경복궁에는 그런 신기한 이야기가 많아. 더 궁금한 게 있으면 물어봐!'},
+  elder:{label:'고령자 배려 모드',greet:'안녕하세요. 경복궁 안내 도우미입니다. 천천히, 알기 쉽게 설명해 드리겠습니다. 궁금하신 점이 있으시면 편하게 말씀해 주세요.',quick:['경복궁이 언제 만들어졌나요?','가장 중요한 건물은?','관람 시간이 어떻게 되나요?','조선 왕은 몇 명인가요?'],ans:{'경복궁이 언제 만들어졌나요?':'경복궁은 약 630년 전인 1395년에 세워졌습니다. 조선을 세운 태조 이성계 임금께서 서울(한양)로 수도를 옮기면서 지으신 궁궐입니다.','가장 중요한 건물은?':'"근정전"입니다. 왕이 신하들과 나라의 중요한 일을 결정하던 곳으로, 국보 제223호로 지정되어 있습니다.'},def:'네, 좋은 질문을 하셨습니다. 경복궁에는 정말 많은 역사가 담겨 있습니다. 더 궁금하신 점이 있으시면 편하게 말씀해 주세요.'},
+  disabled:{label:'접근성 강화 모드',greet:'[음성 해설 시작] 경복궁 AI 해설사입니다. 음성·점자·수어 등 원하시는 방식으로 안내받으실 수 있습니다.',quick:['[음성] 경복궁 소개','[수어] 근정전 설명','[점자] 주요 건물 목록','접근성 설정 변경'],ans:{'[음성] 경복궁 소개':'[🔊 음성 해설 재생 중] 경복궁은 1395년 창건된 조선의 으뜸 궁궐입니다. 총 면적 약 43만 제곱미터이며 근정전, 경회루, 향원정 등 주요 전각이 남아 있습니다.','[수어] 근정전 설명':'[🤟 수어 영상 재생 중] 근정전은 경복궁의 중심 건물로, 왕이 공식 업무를 보던 공간입니다. 국보 제223호로 지정되어 있습니다.'},def:'[🔊 음성 안내] 더 자세한 설명이 필요하시면 원하시는 형식(음성/수어/점자)을 함께 말씀해 주세요.'},
+  foreign:{label:'다국어 지원 모드',greet:'Hello! / 你好! / こんにちは! 🌏 Welcome to Gyeongbokgung AI Guide. I can explain in your language with cultural context. What would you like to know?',quick:['What is Gyeongbokgung?','Tell me about Geunjeongjeon','경복궁 역사가 궁금해요','文化的な意味は?'],ans:{'What is Gyeongbokgung?':'Gyeongbokgung (경복궁) was the main royal palace of the Joseon Dynasty, built in 1395. Think of it like Versailles — a symbol of royal power and culture. 🏯','Tell me about Geunjeongjeon':'Geunjeongjeon (근정전) is the throne hall, designated as National Treasure No. 223. It\'s where the king held official state affairs on a majestic two-tiered stone platform.'},def:'Great question! Gyeongbokgung has over 600 years of history. Feel free to ask in any language! 🌍'}
+};
+const spots={
+  gwanghwa:{name:'광화문 (光化門)',desc:'경복궁의 남쪽 정문으로 1395년 창건되었습니다. 임진왜란 소실 후 1865년 흥선대원군이 중건, 2010년 원래 위치에 복원되었습니다.',tags:['국보','조선 1395년','2010년 복원']},
+  geunjeon:{name:'근정전 (勤政殿)',desc:'경복궁의 법전으로 왕이 신하들과 국사를 논하던 핵심 공간입니다. 국보 제223호이며, 2단의 월대 위에 세워진 조선 왕권의 상징입니다.',tags:['국보 223호','법전','왕의 집무 공간']},
+  gyeonghoe:{name:'경회루 (慶會樓)',desc:'연못 위에 세워진 누각으로 외국 사신 접대와 궁중 연회가 열리던 곳입니다. 국보 제224호이며 야경이 특히 아름답습니다.',tags:['국보 224호','연회 공간','야경 명소']},
+  hyangwon:{name:'향원정 (香遠亭)',desc:'경복궁 북쪽 후원에 위치한 정육각형 2층 정자입니다. 연못과 어우러진 경관이 빼어나며 고종이 휴식을 취하던 곳입니다.',tags:['후원 정자','고종 휴식처','6각형 누각']}
+};
+let curUser=null;
+function selUser(t){
+  document.querySelectorAll('.u-card').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('uc-'+t).classList.add('sel');
+  curUser=t;
+  const b=document.getElementById('start-btn');
+  b.disabled=false;b.textContent='탐방 시작하기 →';
+}
+function goMain(){
+  if(!curUser)return;
+  document.getElementById('s-select').classList.remove('active');
+  const m=document.getElementById('s-main');m.classList.add('active','fadein');
+  document.getElementById('plabel').textContent=personas[curUser].label;
+  initChat();makestars();
+}
+function goBack(){
+  document.getElementById('s-main').classList.remove('active');
+  document.getElementById('s-select').classList.add('active');
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  document.querySelectorAll('.tab-pane').forEach((p,i)=>p.classList.toggle('active',i===0));
+}
+function swTab(n,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tp-'+n).classList.add('active');
+}
+function initChat(){
+  const a=document.getElementById('chat-area');a.innerHTML='';
+  addMsg('ai','AI 해설사',personas[curUser].greet);
+  renderQ(personas[curUser].quick);
+}
+function addMsg(role,label,text){
+  const a=document.getElementById('chat-area');
+  const d=document.createElement('div');d.className='msg '+role;
+  d.innerHTML='<div class="mlabel">'+label+'</div><div class="bubble">'+text+'</div>';
+  a.appendChild(d);a.scrollTop=a.scrollHeight;
+}
+function addLoad(){
+  const a=document.getElementById('chat-area');
+  const d=document.createElement('div');d.className='msg ai';d.id='load-msg';
+  d.innerHTML='<div class="mlabel">AI 해설사</div><div class="bubble"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>';
+  a.appendChild(d);a.scrollTop=a.scrollHeight;
+}
+function remLoad(){const e=document.getElementById('load-msg');if(e)e.remove();}
+function renderQ(qs){
+  const c=document.getElementById('qbtns');c.innerHTML='';
+  qs.forEach(q=>{const b=document.createElement('button');b.className='qbtn';b.textContent=q;b.onclick=()=>handleQ(q);c.appendChild(b);});
+}
+function sendMsg(){
+  const inp=document.getElementById('chat-inp');
+  const t=inp.value.trim();if(!t)return;
+  inp.value='';handleQ(t);
+}
+document.getElementById('chat-inp').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
+function handleQ(q){
+  addMsg('user','나',q);
+  document.getElementById('qbtns').innerHTML='';
+  addLoad();
+  setTimeout(()=>{
+    remLoad();
+    const p=personas[curUser];
+    addMsg('ai','AI 해설사',p.ans[q]||p.def);
+    renderQ(p.quick);
+  },1100);
+}
+function openSpot(k){
+  const s=spots[k];
+  document.getElementById('sp-name').textContent=s.name;
+  document.getElementById('sp-desc').textContent=s.desc;
+  document.getElementById('sp-tags').innerHTML=s.tags.map(t=>`<span class="itag">${t}</span>`).join('');
+  document.getElementById('info-ov').classList.add('open');
+}
+function closeSpot(){document.getElementById('info-ov').classList.remove('open');}
+let isNight=true;
+function setTime(t){
+  isNight=t==='night';
+  document.getElementById('hbtn-night').classList.toggle('active',isNight);
+  document.getElementById('hbtn-day').classList.toggle('active',!isNight);
+  if(isNight){
+    document.getElementById('sky').style.background='#071220';
+    document.getElementById('moon').style.opacity='0.88';
+    document.getElementById('mglow').style.opacity='1';
+    document.getElementById('stars').style.opacity='1';
+    document.getElementById('ground').style.background='#1a2e1a';
+    document.getElementById('groundd').style.background='#0f1f0f';
+    document.getElementById('time-lbl').textContent='야간 탐방';
+    document.getElementById('palace').style.filter='brightness(0.82)';
+    document.querySelectorAll('.lglow').forEach(l=>l.style.opacity='1');
+  }else{
+    document.getElementById('sky').style.background='#87b8d4';
+    document.getElementById('moon').style.opacity='0';
+    document.getElementById('mglow').style.opacity='0';
+    document.getElementById('stars').style.opacity='0';
+    document.getElementById('ground').style.background='#3a6e3a';
+    document.getElementById('groundd').style.background='#2a5a2a';
+    document.getElementById('time-lbl').textContent='주간 탐방';
+    document.getElementById('palace').style.filter='brightness(1.08)';
+    document.querySelectorAll('.lglow').forEach(l=>l.style.opacity='0');
+  }
+}
+function swVR(n,btn){
+  document.querySelectorAll('.vnav').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const names={palace:'경복궁 야경',gyeonghoe:'경회루 연못',geunjeon:'근정전 전경',map:'경복궁 전체 지도'};
+  document.getElementById('vr-scene-name').textContent=names[n];
+  closeSpot();
+  if(n==='gyeonghoe')openSpot('gyeonghoe');
+  if(n==='geunjeon')openSpot('geunjeon');
+}
+function togAcc(t){document.getElementById('ac-'+t).classList.toggle('on');}
+function makestars(){
+  const c=document.getElementById('stars');let h='';
+  for(let i=0;i<70;i++){
+    const x=Math.random()*100,y=Math.random()*50,s=Math.random()*1.4+0.4,op=Math.random()*0.55+0.25;
+    h+=`<div style="position:absolute;left:${x}%;top:${y}%;width:${s}px;height:${s}px;border-radius:50%;background:#fff;opacity:${op};animation:gpulse ${2+Math.random()*3}s ease-in-out infinite;animation-delay:${Math.random()*3}s"></div>`;
+  }
+  c.innerHTML=h;
+}
+</script>
+</body>
+</html>
