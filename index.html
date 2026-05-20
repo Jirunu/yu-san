@@ -149,6 +149,16 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);m
     <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:1rem;">선택한 유형에 맞게 해설과 체험 방식이 달라집니다.</div>
   </div>
   <div class="user-grid">
+    <div class="u-card" onclick="selUser('visitor')" id="uc-visitor">
+      <div class="u-icon">🗺️</div>
+      <div class="u-name">일반 탐방객</div>
+      <div class="u-desc">역사와 문화를 깊이 있게 탐방</div>
+    </div>
+    <div class="u-card" onclick="selUser('traveler')" id="uc-traveler">
+      <div class="u-icon">✈️</div>
+      <div class="u-name">여행 준비 중</div>
+      <div class="u-desc">방문 전 미리 살펴보는 예습 탐방</div>
+    </div>
     <div class="u-card" onclick="selUser('child')" id="uc-child">
       <div class="u-icon">🧒</div>
       <div class="u-name">어린이 · 학생</div>
@@ -162,7 +172,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);m
     <div class="u-card" onclick="selUser('disabled')" id="uc-disabled">
       <div class="u-icon">🦯</div>
       <div class="u-name">시각·청각 장애인</div>
-      <div class="u-desc">음성·수어·점자 접근성 해설</div>
+      <div class="u-desc">음성·수어·점자정보단말기 연계</div>
     </div>
     <div class="u-card" onclick="selUser('foreign')" id="uc-foreign">
       <div class="u-icon">🌏</div>
@@ -179,7 +189,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);m
     <div><div class="h-title">국가 유산 AI 해설사</div><div class="h-sub">경복궁 탐방 중</div></div>
     <button class="back-btn" onclick="goBack()"><i class="ti ti-arrow-left" aria-hidden="true"></i> 처음으로</button>
   </div>
-  <span class="persona-badge" id="pbadge"><i class="ti ti-user" aria-hidden="true"></i> <span id="plabel"></span></span>
+  <span class="persona-badge"><i class="ti ti-user" aria-hidden="true"></i> <span id="plabel"></span></span>
   <div class="tab-bar">
     <div class="tab active" onclick="swTab('chat',this)">AI 해설</div>
     <div class="tab" onclick="swTab('vr',this)">VR 체험</div>
@@ -287,8 +297,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);m
       <div class="acc-bar">
         <button class="achip" id="ac-audio" onclick="togAcc('audio')"><i class="ti ti-volume" aria-hidden="true"></i>음성</button>
         <button class="achip" id="ac-sign" onclick="togAcc('sign')"><i class="ti ti-hand-stop" aria-hidden="true"></i>수어</button>
-        <button class="achip" id="ac-large" onclick="togAcc('large')"><i class="ti ti-text-size" aria-hidden="true"></i>큰 글씨</button>
-        <button class="achip" id="ac-braille" onclick="togAcc('braille')"><i class="ti ti-dots" aria-hidden="true"></i>점자</button>
+        <button class="achip" id="ac-braille" onclick="togAcc('braille')"><i class="ti ti-devices" aria-hidden="true"></i>점자단말기 연계</button>
       </div>
     </div>
   </div>
@@ -318,7 +327,7 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);m
       <div class="dc">
         <div class="dc-title"><i class="ti ti-chart-bar" aria-hidden="true"></i>기대 파급효과</div>
         <div class="stat-g">
-          <div class="sbox"><div class="snum">4개</div><div class="slbl">소외계층 커버</div></div>
+          <div class="sbox"><div class="snum">6개</div><div class="slbl">사용자 유형</div></div>
           <div class="sbox"><div class="snum">24시간</div><div class="slbl">상시 탐방</div></div>
           <div class="sbox"><div class="snum">0원</div><div class="slbl">교통·입장비</div></div>
         </div>
@@ -330,14 +339,16 @@ body{font-family:var(--font-sans);background:var(--color-background-secondary);m
 </div>
 <script>
 const personas={
-  child:{label:'어린이 · 학생 모드',greet:'안녕! 나는 경복궁 탐험 도우미 "보물이"야 🏰 오늘 같이 신나는 궁궐 탐험을 떠나볼까? 뭐가 제일 궁금해?',quick:['왕은 어디서 잤어?','귀신 있어?','조선 왕 이름 알려줘','맛있는 거 뭐 먹었어?'],ans:{'왕은 어디서 잤어?':'왕이 주무시는 방은 "강녕전"이라고 해! 경복궁 한가운데 있는데 엄청 크고 멋있어. 온돌 바닥 난방으로 겨울에도 따뜻했대. 🛏️','귀신 있어?':'경복궁에는 재미있는 전설이 많아! 임진왜란 때 불에 탔다가 다시 지어졌는데, 그때 많은 이야기들이 생겼대. 근정전 앞 해치 석상이 나쁜 기운을 막아준다고 해! 🦁'},def:'오, 정말 좋은 질문이야! 🌟 경복궁에는 그런 신기한 이야기가 많아. 더 궁금한 게 있으면 물어봐!'},
-  elder:{label:'고령자 배려 모드',greet:'안녕하세요. 경복궁 안내 도우미입니다. 천천히, 알기 쉽게 설명해 드리겠습니다. 궁금하신 점이 있으시면 편하게 말씀해 주세요.',quick:['경복궁이 언제 만들어졌나요?','가장 중요한 건물은?','관람 시간이 어떻게 되나요?','조선 왕은 몇 명인가요?'],ans:{'경복궁이 언제 만들어졌나요?':'경복궁은 약 630년 전인 1395년에 세워졌습니다. 조선을 세운 태조 이성계 임금께서 서울(한양)로 수도를 옮기면서 지으신 궁궐입니다.','가장 중요한 건물은?':'"근정전"입니다. 왕이 신하들과 나라의 중요한 일을 결정하던 곳으로, 국보 제223호로 지정되어 있습니다.'},def:'네, 좋은 질문을 하셨습니다. 경복궁에는 정말 많은 역사가 담겨 있습니다. 더 궁금하신 점이 있으시면 편하게 말씀해 주세요.'},
-  disabled:{label:'접근성 강화 모드',greet:'[음성 해설 시작] 경복궁 AI 해설사입니다. 음성·점자·수어 등 원하시는 방식으로 안내받으실 수 있습니다.',quick:['[음성] 경복궁 소개','[수어] 근정전 설명','[점자] 주요 건물 목록','접근성 설정 변경'],ans:{'[음성] 경복궁 소개':'[🔊 음성 해설 재생 중] 경복궁은 1395년 창건된 조선의 으뜸 궁궐입니다. 총 면적 약 43만 제곱미터이며 근정전, 경회루, 향원정 등 주요 전각이 남아 있습니다.','[수어] 근정전 설명':'[🤟 수어 영상 재생 중] 근정전은 경복궁의 중심 건물로, 왕이 공식 업무를 보던 공간입니다. 국보 제223호로 지정되어 있습니다.'},def:'[🔊 음성 안내] 더 자세한 설명이 필요하시면 원하시는 형식(음성/수어/점자)을 함께 말씀해 주세요.'},
-  foreign:{label:'다국어 지원 모드',greet:'Hello! / 你好! / こんにちは! 🌏 Welcome to Gyeongbokgung AI Guide. I can explain in your language with cultural context. What would you like to know?',quick:['What is Gyeongbokgung?','Tell me about Geunjeongjeon','경복궁 역사가 궁금해요','文化的な意味は?'],ans:{'What is Gyeongbokgung?':'Gyeongbokgung (경복궁) was the main royal palace of the Joseon Dynasty, built in 1395. Think of it like Versailles — a symbol of royal power and culture. 🏯','Tell me about Geunjeongjeon':'Geunjeongjeon (근정전) is the throne hall, designated as National Treasure No. 223. It\'s where the king held official state affairs on a majestic two-tiered stone platform.'},def:'Great question! Gyeongbokgung has over 600 years of history. Feel free to ask in any language! 🌍'}
+  visitor:{label:'일반 탐방객 모드',greet:'안녕하세요. 경복궁 AI 해설사입니다. 역사적 맥락과 건축 양식, 숨겨진 이야기까지 깊이 있는 해설을 제공합니다. 어떤 부분이 궁금하신가요?',quick:['경복궁의 역사적 의미는?','근정전 건축 양식 설명','조선 왕조의 궁궐 체계','경복궁 vs 창덕궁 차이점'],ans:{'경복궁의 역사적 의미는?':'경복궁은 1395년 태조 이성계가 조선 건국과 함께 세운 법궁입니다. "크게 복을 누린다"는 뜻의 이름처럼 조선 왕조 500년의 정치·문화적 중심지였습니다. 임진왜란으로 전소 후 270여 년간 폐허로 있다가 흥선대원군이 1867년 중건했습니다.','근정전 건축 양식 설명':'근정전은 팔작지붕의 중층 목조 건물로, 공포(栱包) 양식은 다포식을 사용했습니다. 2단의 월대(月臺) 위에 건물이 올라앉아 왕의 권위를 시각적으로 강조했으며, 난간석과 드므 등 세부 장식에도 상징적 의미가 담겨 있습니다.'},def:'좋은 질문입니다. 경복궁은 조선 왕조의 법궁으로서 정치·의례·생활이 모두 이루어진 복합 공간이었습니다. 더 궁금하신 부분이 있으면 말씀해 주세요.'},
+  traveler:{label:'여행 준비 모드',greet:'경복궁 방문을 계획 중이시군요! 미리 알아두면 현장에서 훨씬 더 풍부하게 즐길 수 있는 정보들을 알려드릴게요. 어떤 점이 궁금하신가요?',quick:['꼭 봐야 할 곳은 어디?','관람 시간과 입장료','사진 찍기 좋은 포인트','근처 함께 가볼 곳'],ans:{'꼭 봐야 할 곳은 어디?':'시간이 없다면 이 세 곳은 꼭 보세요. 근정전(국보 223호, 왕의 공식 집무 공간), 경회루(연못 위 누각, 사진 명소), 향원정(후원의 아담한 정자)입니다. 여유가 있다면 국립민속박물관도 경내에 있어 함께 둘러보기 좋습니다.','관람 시간과 입장료':'매일 오전 9시부터 오후 6시까지 운영하며 화요일은 휴관입니다. 입장료는 성인 3,000원, 청소년 1,500원이며 6세 이하 및 65세 이상은 무료입니다. 한복 착용 시 무료 입장 혜택도 있습니다.'},def:'여행 전 미리 알아두시면 큰 도움이 됩니다! 경복궁은 넓어서 동선을 미리 짜두는 게 좋아요. 더 궁금한 점 있으시면 물어봐 주세요.'},
+  child:{label:'어린이 · 학생 모드',greet:'안녕! 나는 경복궁 탐험 도우미 "보물이"야! 오늘 같이 신나는 궁궐 탐험을 떠나볼까? 뭐가 제일 궁금해?',quick:['왕은 어디서 잤어?','귀신 있어?','조선 왕 이름 알려줘','맛있는 거 뭐 먹었어?'],ans:{'왕은 어디서 잤어?':'왕이 주무시는 방은 "강녕전"이라고 해! 경복궁 한가운데 있는데 엄청 크고 멋있어. 온돌 바닥 난방으로 겨울에도 따뜻했대. 신하들이 따뜻한 이불도 갖다 줬다고 해!','귀신 있어?':'경복궁에는 재미있는 전설이 많아! 임진왜란 때 불에 탔다가 다시 지어졌는데 그때 이야기들이 생겼대. 근정전 앞 해치 석상이 나쁜 기운을 막아준다고 해!'},def:'오, 정말 좋은 질문이야! 경복궁에는 신기한 이야기가 정말 많아. 더 궁금한 거 있으면 물어봐!'},
+  elder:{label:'고령자 배려 모드',greet:'안녕하세요. 경복궁 안내 도우미입니다. 천천히, 알기 쉽게 설명해 드리겠습니다. 궁금하신 점이 있으시면 편하게 말씀해 주세요.',quick:['경복궁이 언제 만들어졌나요?','가장 중요한 건물은?','관람 시간이 어떻게 되나요?','조선 왕은 몇 명인가요?'],ans:{'경복궁이 언제 만들어졌나요?':'경복궁은 약 630년 전인 1395년에 세워졌습니다. 조선을 세운 태조 이성계 임금께서 서울로 수도를 옮기시면서 지으신 궁궐입니다.','가장 중요한 건물은?':'"근정전"입니다. 왕이 신하들과 나라의 중요한 일을 결정하시던 곳으로, 국보 제223호로 지정되어 있습니다.'},def:'네, 좋은 질문을 하셨습니다. 경복궁에는 정말 많은 역사가 담겨 있습니다. 더 궁금하신 점이 있으시면 편하게 말씀해 주세요.'},
+  disabled:{label:'접근성 강화 모드',greet:'[음성 해설 시작] 경복궁 AI 해설사입니다. 음성 TTS, 수어 영상, 점자정보단말기 연계를 통해 안내받으실 수 있습니다. 원하시는 방식을 선택해 주세요.',quick:['[음성] 경복궁 소개','[수어] 근정전 설명','[단말기] 점자 출력 연결','접근성 설정 변경'],ans:{'[음성] 경복궁 소개':'[🔊 음성 해설 재생 중] 경복궁은 1395년 창건된 조선의 으뜸 궁궐입니다. 총 면적 약 43만 제곱미터이며 근정전, 경회루, 향원정 등 주요 전각이 남아 있습니다. 속도 조절이 필요하시면 말씀해 주세요.','[수어] 근정전 설명':'[🤟 수어 영상 재생 중] 근정전은 경복궁의 중심 건물로 왕이 공식 업무를 보던 공간입니다. 국보 제223호로 지정되어 있습니다.','[단말기] 점자 출력 연결':'[점자정보단말기 연결 중] 블루투스로 연결된 단말기에 현재 해설 내용이 점자로 출력됩니다. 음성과 점자가 동시에 제공되며, 단말기 버튼으로 다음 내용으로 이동할 수 있습니다.'},def:'[🔊 음성 안내] 더 자세한 설명이 필요하시면 원하시는 형식을 함께 말씀해 주세요. 음성, 수어, 점자단말기 모두 지원합니다.'},
+  foreign:{label:'다국어 지원 모드',greet:'Hello! / 你好! / こんにちは! Welcome to Gyeongbokgung AI Guide. I can explain in your language with cultural context. What would you like to know?',quick:['What is Gyeongbokgung?','Tell me about Geunjeongjeon','경복궁 역사가 궁금해요','文化的な意味は?'],ans:{'What is Gyeongbokgung?':'Gyeongbokgung (경복궁) was the main royal palace of the Joseon Dynasty, built in 1395. The name means "Palace Greatly Blessed by Heaven." Think of it like Versailles — a symbol of royal power and culture.','Tell me about Geunjeongjeon':'Geunjeongjeon (근정전) is the throne hall, designated as National Treasure No. 223. It\'s where the king held official state affairs on a majestic two-tiered stone platform.'},def:'Great question! Gyeongbokgung has over 600 years of history. Feel free to ask in any language!'}
 };
 const spots={
   gwanghwa:{name:'광화문 (光化門)',desc:'경복궁의 남쪽 정문으로 1395년 창건되었습니다. 임진왜란 소실 후 1865년 흥선대원군이 중건, 2010년 원래 위치에 복원되었습니다.',tags:['국보','조선 1395년','2010년 복원']},
-  geunjeon:{name:'근정전 (勤政殿)',desc:'경복궁의 법전으로 왕이 신하들과 국사를 논하던 핵심 공간입니다. 국보 제223호이며, 2단의 월대 위에 세워진 조선 왕권의 상징입니다.',tags:['국보 223호','법전','왕의 집무 공간']},
+  geunjeon:{name:'근정전 (勤政殿)',desc:'경복궁의 법전으로 왕이 신하들과 국사를 논하던 핵심 공간입니다. 국보 제223호이며 2단의 월대 위에 세워진 조선 왕권의 상징입니다.',tags:['국보 223호','법전','왕의 집무 공간']},
   gyeonghoe:{name:'경회루 (慶會樓)',desc:'연못 위에 세워진 누각으로 외국 사신 접대와 궁중 연회가 열리던 곳입니다. 국보 제224호이며 야경이 특히 아름답습니다.',tags:['국보 224호','연회 공간','야경 명소']},
   hyangwon:{name:'향원정 (香遠亭)',desc:'경복궁 북쪽 후원에 위치한 정육각형 2층 정자입니다. 연못과 어우러진 경관이 빼어나며 고종이 휴식을 취하던 곳입니다.',tags:['후원 정자','고종 휴식처','6각형 누각']}
 };
